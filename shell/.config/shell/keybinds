@@ -18,6 +18,10 @@ nvim  n       J           jump to bottom of screen and center (replaces join lin
 nvim  n       K           jump to top of screen and center (replaces keyword lookup)
 nvim  t       <Esc>       leave terminal mode (back to normal mode)
 nvim  n       <leader>l   open Lazy plugin manager
+nvim  n       <C-h>       move to the split on the left
+nvim  n       <C-j>       move to the split below
+nvim  n       <C-k>       move to the split above
+nvim  n       <C-l>       move to the split on the right
 
 # ---- nvim: buffers (bufferline) ----
 nvim  n       <M-h>       previous buffer
