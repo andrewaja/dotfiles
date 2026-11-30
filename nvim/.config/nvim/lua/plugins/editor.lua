@@ -13,6 +13,12 @@ return {
 		lazy = false,
 		opts = {
 			on_attach = function(bufnr)
+				--snacks.nvim marks files over its size limit as "bigfile";
+				--returning false skips gitsigns for that buffer only
+				if vim.bo[bufnr].filetype == "bigfile" then
+					return false
+				end
+
 				local gitsigns = require("gitsigns")
 				local function map(m, l, r, opts)
 					opts = opts or {}
@@ -147,6 +153,7 @@ return {
 					"neo-tree",
 					"terminal",
 					"toggleterm",
+					"bigfile", --snacks.nvim's filetype for files over its size limit
 				},
 			},
 		},
@@ -203,6 +210,7 @@ return {
 			excluded_filetypes = {
 				"neo-tree",
 				"lazy",
+				"bigfile", --snacks.nvim's filetype for files over its size limit
 			},
 
 			handlers = {
