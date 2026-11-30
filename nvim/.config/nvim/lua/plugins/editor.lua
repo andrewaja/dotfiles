@@ -218,7 +218,7 @@ return {
 				search = {enable = true},
 				diagnostic = {enable = false}, --no lsp
 				gitsigns = {enable = true},
-				marks = {enabled = true},
+				marks = {enable = true},
 			},
 		},
 	},
