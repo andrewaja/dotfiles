@@ -95,6 +95,16 @@ return {
 			inactive_winbar = {},
 			extensions = {},
 		},
+		config = function(_, opts)
+			--16color draws the bar of an unfocused window on black, the same as
+			--the editor background, so between two stacked splits it vanished
+			--and the files ran together. Make it a solid gray band instead.
+			local theme = vim.deepcopy(require('lualine.themes.16color'))
+			local band = { fg = '#000000', bg = '#808080', gui = 'bold' } --16color's own gray
+			theme.inactive = { a = band, b = band, c = band }
+			opts.options.theme = theme
+			require('lualine').setup(opts)
+		end,
 	},
 
 	{ --Prettier Buffers/Tabs
