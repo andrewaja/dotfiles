@@ -16,3 +16,47 @@ export XILINX_VITIS="$XILINX_ROOT/Vitis"
 export XILINX_HLS="$XILINX_ROOT/Vitis"
 export PATH="$PATH:$XILINX_VIVADO/bin:$XILINX_VITIS/bin"
 unset XILINX_ROOT
+
+# ---- Other Vivado versions: vivado-shell ----
+# `vivado-shell 2022.1` opens a bash subshell holding exactly one Vivado,
+# the version asked for. It loads the normal bashrc (prompt, aliases,
+# bashrc.local), then drops every XILINX_* variable and every
+# /shared/tools/Xilinx entry in PATH and LD_LIBRARY_PATH (the defaults
+# above, or a parent vivado-shell's), then sources that version's
+# settings64.sh. The prompt starts with [vivado <version>]; `exit` goes
+# back. Touches /shared only when run, never at shell startup.
+vivado-shell() {
+    local v="$1" s="" c
+    if [ -z "$v" ]; then
+        echo "usage: vivado-shell <version>   (e.g. vivado-shell 2022.1)" >&2
+        return 2
+    fi
+    # 2022.1 and older: Vivado/<v>; 2026.1 and newer: <v>/Vivado
+    for c in "/shared/tools/Xilinx/Vivado/$v/settings64.sh" \
+             "/shared/tools/Xilinx/$v/Vivado/settings64.sh"; do
+        if [ -f "$c" ]; then s="$c"; break; fi
+    done
+    if [ -z "$s" ]; then
+        echo "vivado-shell: no Vivado $v under /shared/tools/Xilinx" >&2
+        return 1
+    fi
+    VIVADO_SHELL_SETTINGS="$s" VIVADO_SHELL_VERSION="$v" bash --rcfile <(printf '%s\n' \
+        '[ -f ~/.bashrc ] && . ~/.bashrc' \
+        '. ~/.config/shell/nga-dev' \
+        '_vivado_shell_setup')
+}
+
+# Runs inside the subshell that vivado-shell starts; not for direct use.
+_vivado_shell_setup() {
+    local n
+    for n in $(env | sed -n 's/^\(XILINX[A-Za-z0-9_]*\)=.*/\1/p'); do
+        unset "$n"
+    done
+    PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -v '^/shared/tools/Xilinx/' | paste -sd: -)
+    if [ -n "$LD_LIBRARY_PATH" ]; then
+        LD_LIBRARY_PATH=$(printf '%s' "$LD_LIBRARY_PATH" | tr ':' '\n' | grep -v '^/shared/tools/Xilinx/' | paste -sd: -)
+    fi
+    . "$VIVADO_SHELL_SETTINGS"
+    PS1="[vivado $VIVADO_SHELL_VERSION] $PS1"
+    unset VIVADO_SHELL_SETTINGS
+}
