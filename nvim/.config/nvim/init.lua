@@ -19,6 +19,7 @@ vim.opt.showbreak = "> "
 
 vim.opt.tabstop = 4 --spaces
 vim.opt.shiftwidth = 4
+vim.opt.softtabstop = 4 --Tab/Backspace move a whole indent level of spaces
 vim.opt.expandtab = true --insert spaces, not tab characters
 
 vim.opt.fileencoding = "utf-8"
