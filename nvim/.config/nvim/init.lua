@@ -124,11 +124,8 @@ map("n", "<leader>p", "\"+p"); --pasting from system clipboard
 --map("n", "<leader><leader>", "@@") --repeat a saved method
 ---Else
 
---Window Control: Ctrl+direction moves between splits
-map("n", "<C-h>", "<C-w>h")
-map("n", "<C-j>", "<C-w>j")
-map("n", "<C-k>", "<C-w>k")
-map("n", "<C-l>", "<C-w>l")
+--Window Control: Ctrl+direction moves between splits and tmux panes; see
+--lua/plugins/qol.lua (vim-tmux-navigator)
 
 --Old tab management, switching to buffers with bufferline.nvim
 --map('n', '<M-l>', ":tabn<CR>");

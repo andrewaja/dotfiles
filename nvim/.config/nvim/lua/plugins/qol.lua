@@ -52,6 +52,24 @@ return {
 		},
 	},
 
+	{ --Ctrl-h/j/k/l moves between nvim splits and, past the last split, into
+	  --the next tmux pane. The tmux half is in ~/.tmux.conf. Outside tmux it
+	  --only moves between splits.
+		"christoomey/vim-tmux-navigator",
+		cmd = {
+			"TmuxNavigateLeft",
+			"TmuxNavigateDown",
+			"TmuxNavigateUp",
+			"TmuxNavigateRight",
+		},
+		keys = {
+			{"<C-h>", "<cmd>TmuxNavigateLeft<cr>", desc = "Split or tmux pane left"},
+			{"<C-j>", "<cmd>TmuxNavigateDown<cr>", desc = "Split or tmux pane down"},
+			{"<C-k>", "<cmd>TmuxNavigateUp<cr>", desc = "Split or tmux pane up"},
+			{"<C-l>", "<cmd>TmuxNavigateRight<cr>", desc = "Split or tmux pane right"},
+		},
+	},
+
 	--[[{ --Doesn't work?
 		"laytan/cloak.nvim",
 		opts = {
