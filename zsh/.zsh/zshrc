@@ -34,10 +34,28 @@ export EDITOR=nvim
 export VISUAL=nvim
 export PATH="$PATH:/opt/nvim/bin"
 
-# ---- Keymap ----
-# zsh switches to vi keybindings when $EDITOR contains "vi" — and
-# "nvim" does. Force emacs mode so the line editor behaves like bash.
-bindkey -e
+# ---- Keymap: vi mode ----
+# Esc gives vi normal mode (hjkl, w/b, dd, cw, / to search history).
+# Same setup as ~/.bash/bashrc.
+bindkey -v
+KEYTIMEOUT=2                   # Esc -> normal mode after 20 ms, not 400
+# vi's Backspace stops where insert mode began; let it delete further
+bindkey -M viins '^?' backward-delete-char
+bindkey -M viins '^H' backward-delete-char
+# Ctrl-r searches history, as it does in bash's vi mode
+bindkey -M viins '^R' history-incremental-search-backward
+
+# Cursor shows the mode, like nvim: bar in insert, block in normal, and
+# block again while a command runs.
+zle-keymap-select() {
+    if [[ $KEYMAP == vicmd ]]; then printf '\e[2 q'; else printf '\e[6 q'; fi
+}
+zle-line-init() { printf '\e[6 q' }   # every new prompt starts in insert
+zle -N zle-keymap-select
+zle -N zle-line-init
+autoload -Uz add-zsh-hook
+_cursor_block() { printf '\e[2 q' }
+add-zsh-hook preexec _cursor_block
 
 # ---- Completion ----
 # Homebrew puts completions in its own site-functions dir; brew
