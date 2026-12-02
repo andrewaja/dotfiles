@@ -42,6 +42,20 @@ if ! shopt -oq posix; then
     fi
 fi
 
+# ---- Readline: vi mode ----
+# Esc gives vi normal mode (hjkl, w/b, dd, cw, / to search history).
+set -o vi
+# Esc waits this long (ms) to see if it starts a key sequence such as an
+# arrow key; the default 500 makes switching to normal mode lag.
+bind 'set keyseq-timeout 20'
+# Cursor shows the mode, like nvim: bar in insert, block in normal, and
+# block again while a command runs (PS0). Needs bash 4.4+ (the Linux VMs;
+# macOS's bash 3.2 ignores these and keeps the block cursor).
+bind 'set show-mode-in-prompt on'
+bind 'set vi-ins-mode-string "\1\e[6 q\2"'
+bind 'set vi-cmd-mode-string "\1\e[2 q\2"'
+PS0='\e[2 q'
+
 # ---- Readline: Ctrl+Left/Right jumps by word ----
 bind '"\e[1;5C":forward-word'
 bind '"\e[1;5D":backward-word'
