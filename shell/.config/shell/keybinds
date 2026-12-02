@@ -18,10 +18,10 @@ nvim  n       J           jump to bottom of screen and center (replaces join lin
 nvim  n       K           jump to top of screen and center (replaces keyword lookup)
 nvim  t       <Esc>       leave terminal mode (back to normal mode)
 nvim  n       <leader>l   open Lazy plugin manager
-nvim  n       <C-h>       move to the split on the left
-nvim  n       <C-j>       move to the split below
-nvim  n       <C-k>       move to the split above
-nvim  n       <C-l>       move to the split on the right
+nvim  n       <C-h>       move to the split (or tmux pane) on the left
+nvim  n       <C-j>       move to the split (or tmux pane) below
+nvim  n       <C-k>       move to the split (or tmux pane) above
+nvim  n       <C-l>       move to the split (or tmux pane) on the right
 
 # ---- nvim: buffers (bufferline) ----
 nvim  n       <M-h>       previous buffer
@@ -44,7 +44,14 @@ nvim  n       <leader>hD  diff file against the previous commit (~)
 nvim  n       <leader>hl  toggle inline git blame on the current line
 nvim  n       <leader>hw  toggle word-level git diff
 
+# ---- bash and zsh: vi mode (~/.bash/bashrc, ~/.zsh/zshrc) ----
+# Cursor: bar = insert, block = normal. Normal mode has the usual vi
+# keys (hjkl, w/b, dd, cw, / to search history).
+shell i       <Esc>       vi normal mode
+shell i       C-r         search history backward
+
 # ---- tmux: panes ----
+tmux  root    C-h/j/k/l   move to pane, or to nvim split in an nvim pane
 tmux  prefix  |           split pane side by side (left/right)
 tmux  prefix  -           split pane stacked (top/bottom)
 tmux  prefix  h           move to pane left

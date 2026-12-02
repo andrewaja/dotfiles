@@ -12,7 +12,9 @@ palette = 4=#5c78ff
 palette = 12=#8a9bff
 
 # Block cursor. Shell integration would switch it to a bar at the prompt,
-# hence no-cursor below. (nvim still sets its own shape per mode.)
+# hence no-cursor below. (nvim, and the shells' vi mode in bashrc and
+# zshrc, still set their own shape per mode: bar in insert, block in
+# normal.)
 cursor-style = block
 
 # Over SSH, install Ghostty's terminfo on the remote host (once per host)
