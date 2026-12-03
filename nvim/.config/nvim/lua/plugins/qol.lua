@@ -56,6 +56,26 @@ return {
 	  --the next tmux pane. The tmux half is in ~/.tmux.conf. Outside tmux it
 	  --only moves between splits.
 		"christoomey/vim-tmux-navigator",
+		init = function()
+			--tmux can't see an nvim running over ssh, so nvim tells it through
+			--the title (OSC 2, which reaches tmux's pane_title even over ssh):
+			--"nvim:" plus the directions it can still move, then the file,
+			--e.g. "nvim:hl init.lua". tmux sends the key to nvim only if the
+			--direction is listed, and moves panes itself otherwise.
+			vim.opt.title = true
+			local function update()
+				if vim.api.nvim_win_get_config(0).relative ~= "" then return end --floats
+				local dirs = ""
+				for _, d in ipairs({"h", "j", "k", "l"}) do
+					if vim.fn.winnr(d) ~= vim.fn.winnr() then dirs = dirs .. d end
+				end
+				vim.opt.titlestring = "nvim:" .. dirs .. " %t"
+			end
+			update()
+			vim.api.nvim_create_autocmd({"VimEnter", "WinEnter", "WinNew", "WinClosed", "TabEnter", "VimResized"}, {
+				callback = function() vim.schedule(update) end, --WinClosed fires before the close
+			})
+		end,
 		cmd = {
 			"TmuxNavigateLeft",
 			"TmuxNavigateDown",
