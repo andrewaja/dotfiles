@@ -19,9 +19,11 @@ NGA_VIVADO_VERSION=                       # default -v; empty: newest on /shared
 # <host> is anything ssh takes: a ~/.ssh/config name, or user@address.
 # If that project's session is already running, just reattaches (and
 # refuses if -v asks for a different version). Otherwise it looks in
-# ~/$NGA_VIVADO_PROJECTS/<name> on the VM for Vivado projects (.xpr): one
-# is opened directly, several give a numbered list, none asks for a folder
-# to open Vivado in (relative to the project; default its top level).
+# ~/$NGA_VIVADO_PROJECTS/<name> on the VM for Vivado projects (.xpr), then
+# in $NGA_VIVADO_BUILD/<name> (for builds that write there with no link in
+# the project): one is opened directly, several give a numbered list, none
+# asks for a folder to open Vivado in (relative to the project; default
+# its top level).
 # Vivado runs in the .xpr's folder (or the chosen one), with its log,
 # journal and temp dir pinned there by absolute path, so nothing lands in
 # ~ even after a Tcl `cd`.
@@ -58,9 +60,10 @@ vivado@() {
 
     # On the VM: "running <display> <version>" if this project's session is
     # up, else "nodir" or one "xpr <path>" line per .xpr (path relative to
-    # the project; none if there are none).
-    out=$(ssh $host bash -s -- ${(qq)proj} ${(qq)name} ${(qq)version} <<'EOF'
-proj=$1 name=$2 want=$3
+    # the project, or absolute under $NGA_VIVADO_BUILD/<name>; none if there
+    # are none).
+    out=$(ssh $host bash -s -- ${(qq)proj} ${(qq)name} ${(qq)version} ${(qq)NGA_VIVADO_BUILD} <<'EOF'
+proj=$1 name=$2 want=$3 build=$4/$2
 dir=~/$proj/$name
 pid=$(pgrep -f -- "^/usr/bin/xpra start :[0-9]+ .*--session-name=vivado-$name( |\$)" | head -1)
 if [ -n "$pid" ]; then
@@ -75,8 +78,26 @@ if [ -n "$pid" ]; then
     exit 0
 fi
 [ -d "$dir" ] || { echo nodir; exit 0; }
-# -L: build trees may be symlinks into /shared/build (e.g. aved-v80/view).
-cd "$dir" && find -L . \( -name .git -o -name .Xil \) -prune -o -name '*.xpr' -print | sed 's|^\./||' | sort | sed 's/^/xpr /'
+# Every .xpr under a folder. -L: build trees may be symlinks into
+# /shared/build (e.g. aved-v80/view). The pruned folders are a project's
+# own run/cache/source trees, which never hold an .xpr; skipping them keeps
+# the walk short on NFS.
+xprs() {
+    find -L "$1" \( -name .git -o -name .Xil -o -name '*.runs' -o -name '*.cache' -o -name '*.gen' \
+        -o -name '*.srcs' -o -name '*.ip_user_files' -o -name '*.hw' -o -name '*.sim' \) -prune \
+        -o -name '*.xpr' -print 2>/dev/null
+}
+cd "$dir" || exit 1
+inproj=$(xprs . | sed 's|^\./||' | sort)
+[ -n "$inproj" ] && printf '%s\n' "$inproj" | sed 's/^/xpr /'
+# Then the project's build folder, for builds that write there without a
+# link in the project; a project reached through a link is listed once, above.
+if [ -d "$build" ]; then
+    seen=$([ -n "$inproj" ] && printf '%s\n' "$inproj" | xargs -d '\n' realpath)
+    xprs "$build" | sort | while IFS= read -r p; do
+        printf '%s\n' "$seen" | grep -qxF -- "$(realpath "$p")" || echo "xpr $p"
+    done
+fi
 EOF
     ) || return 1
 
@@ -171,7 +192,7 @@ EOF
     elif (( ${#xprs} == 1 )); then
         xpr=$xprs[1]
     elif (( ${#xprs} > 1 )); then
-        echo "Vivado projects under $host:~/$proj/$name:"
+        echo "Vivado projects under $host:~/$proj/$name and $NGA_VIVADO_BUILD/$name:"
         for i in {1..${#xprs}}; do echo "  $i) $xprs[i]"; done
         while :; do
             read -r "sel?Open which? [1-${#xprs}] " || return 1
@@ -179,13 +200,14 @@ EOF
         done
         xpr=$xprs[sel]
     else
-        echo "No .xpr files under $host:~/$proj/$name."
-        read -r "workdir?Open Vivado in (relative to the project; Enter for the top level): " || return 1
+        echo "No .xpr files under $host:~/$proj/$name or $NGA_VIVADO_BUILD/$name."
+        read -r "workdir?Open Vivado in (relative to the project, or absolute under $NGA_VIVADO_BUILD/$name; Enter for the top level): " || return 1
     fi
     [[ -n $xpr ]] && workdir=${xpr:h}
     workdir=${${workdir:-.}%/}
-    if [[ ! $workdir =~ '^[A-Za-z0-9._/-]+$' || $workdir == /* || $workdir =~ '(^|/)\.\.(/|$)' ]]; then
-        echo "vivado@ $host: '$workdir' must be a path inside the project (letters, digits, . _ - /, no ..)" >&2
+    if [[ ! $workdir =~ '^[A-Za-z0-9._/-]+$' || $workdir =~ '(^|/)\.\.(/|$)' ]] ||
+       [[ $workdir == /* && $workdir != $NGA_VIVADO_BUILD/$name && $workdir != $NGA_VIVADO_BUILD/$name/* ]]; then
+        echo "vivado@ $host: '$workdir' must be a path inside the project or under $NGA_VIVADO_BUILD/$name (letters, digits, . _ - /, no ..)" >&2
         return 2
     fi
 
@@ -197,7 +219,11 @@ proj=$1 name=$2 want=$3 xpr=$5
 dir=~/$proj/$name
 # A new project: Vivado runs its create_project.tcl instead of opening an .xpr
 [ -n "$6" ] && xpr="-source $dir/$6"
-[ "$4" = . ] || dir=$dir/$4
+case $4 in
+    .) ;;
+    /*) dir=$4 ;;          # a project under the build folder
+    *) dir=$dir/$4 ;;
+esac
 # Settings scripts for a version; the two layouts AMD has used on /shared.
 settings() {
     local f
