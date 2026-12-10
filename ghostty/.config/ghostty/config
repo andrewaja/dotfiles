@@ -22,6 +22,14 @@ cursor-style = block
 # tmux and nvim on the VMs know the terminal
 shell-integration-features = no-cursor,ssh-terminfo,ssh-env
 
+# Ctrl+Shift+h/j/k/l moves in a nested tmux (tmux on a VM inside tmux on
+# the Mac): F12 is the inner tmux's second prefix, and prefix + arrow
+# moves between its panes and nvim splits. See ~/.tmux.conf.
+keybind = ctrl+shift+h=text:\x1b[24~\x1b[D
+keybind = ctrl+shift+j=text:\x1b[24~\x1b[B
+keybind = ctrl+shift+k=text:\x1b[24~\x1b[A
+keybind = ctrl+shift+l=text:\x1b[24~\x1b[C
+
 # Programs may set the clipboard (OSC 52: nvim and tmux over SSH);
 # reading it asks first. Both are Ghostty's defaults, stated on purpose.
 clipboard-write = allow
