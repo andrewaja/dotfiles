@@ -52,6 +52,9 @@ shell i       C-r         search history backward
 
 # ---- tmux: panes ----
 tmux  root    C-h/j/k/l   move to pane, or to nvim split in an nvim pane
+tmux  root    C-S-h/j/k/l same, in a nested tmux (Ghostty sends F12 + arrow)
+tmux  prefix  arrows      same as C-h/j/k/l
+tmux  prefix2 F12         second prefix, only in tmux started over ssh
 tmux  prefix  |           split pane side by side (left/right)
 tmux  prefix  -           split pane stacked (top/bottom)
 tmux  prefix  h           move to pane left
