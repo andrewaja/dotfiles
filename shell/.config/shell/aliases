@@ -53,10 +53,12 @@ keys() {
 
 # ---- Agent jobs ----
 # `agent-run <tag> <command> [args...]` runs the command, then prints
-# "exit <code> DONE-<tag>". A coding agent types this into a tmux window
-# and watches the window for that line to learn the command finished
-# (see "Running commands" in AGENTS.md in the agent-skills repo).
-# Returns the command's exit code. Pipes apply to the whole call.
+# "exit <code> DONE-<tag>". Inside tmux on this machine ($TMUX set) it
+# also runs `tmux wait-for -S <tag>`, waking an agent blocked on
+# `tmux wait-for <tag>`; elsewhere (an ssh window) the agent watches the
+# window for the DONE line (see "Running commands" in AGENTS.md in the
+# agent-skills repo). Returns the command's exit code. Pipes apply to the
+# whole call.
 agent-run() {
     if [ $# -lt 2 ]; then
         echo "usage: agent-run <tag> <command> [args...]" >&2
@@ -67,5 +69,6 @@ agent-run() {
     "$@"
     rc=$?
     printf 'exit %s DONE-%s\n' "$rc" "$tag"
+    [ -n "$TMUX" ] && tmux wait-for -S "$tag"
     return "$rc"
 }
