@@ -2,3 +2,6 @@
 *.swo
 *~
 .DS_Store
+
+# lazy.nvim lockfile: each machine keeps its own plugin versions
+nvim/.config/nvim/lazy-lock.json
