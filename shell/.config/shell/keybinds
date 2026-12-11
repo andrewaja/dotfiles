@@ -69,8 +69,9 @@ tmux  prefix  M-k         resize pane up by 2 (repeatable)
 tmux  prefix  M-l         resize pane right by 2 (repeatable)
 
 # ---- tmux: windows ----
-tmux  root    M-H         previous window (Alt+Shift+h)
-tmux  root    M-L         next window (Alt+Shift+l)
+tmux  root    C-M-h       previous window (Ctrl+Alt+h)
+tmux  root    C-M-l       next window (Ctrl+Alt+l)
+tmux  root    C-M-S-h/l   same, in a nested tmux (Ghostty sends F12 p/n)
 
 # ---- tmux: copy mode (vi keys) ----
 tmux  copy    v           start selection (press again to clear it)
