@@ -29,6 +29,10 @@ keybind = ctrl+shift+h=text:\x1b[24~\x1b[D
 keybind = ctrl+shift+j=text:\x1b[24~\x1b[B
 keybind = ctrl+shift+k=text:\x1b[24~\x1b[A
 keybind = ctrl+shift+l=text:\x1b[24~\x1b[C
+# Same idea for windows: Ctrl+Alt+h/l is previous/next window in tmux, and
+# with Shift it is F12 p/n, previous/next window in the nested tmux
+keybind = ctrl+alt+shift+h=text:\x1b[24~p
+keybind = ctrl+alt+shift+l=text:\x1b[24~n
 
 # Programs may set the clipboard (OSC 52: nvim and tmux over SSH);
 # reading it asks first. Both are Ghostty's defaults, stated on purpose.
