@@ -119,6 +119,9 @@ elif [ -n "${DISPLAY:-}" ] && command -v xclip >/dev/null 2>&1; then
     alias paste='xclip -selection clipboard -o'
 fi
 
+# Add ~/.local/bin to PATH for Claude installation
+export PATH="$HOME/.local/bin:$PATH"
+
 # ---- Aliases + machine-local overrides ----
 alias reload='source ~/.bashrc'
 [ -f ~/.config/shell/aliases ] && . ~/.config/shell/aliases
