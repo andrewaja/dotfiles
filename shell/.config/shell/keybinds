@@ -67,6 +67,8 @@ tmux  prefix  M-h         resize pane left by 2 (repeatable: keep tapping M-h)
 tmux  prefix  M-j         resize pane down by 2 (repeatable)
 tmux  prefix  M-k         resize pane up by 2 (repeatable)
 tmux  prefix  M-l         resize pane right by 2 (repeatable)
+tmux  prefix  N           name the current pane (empty clears; kept in @name)
+tmux  prefix  P           show/hide pane numbers and names on the borders
 
 # ---- tmux: windows ----
 tmux  root    C-M-h       previous window (Ctrl+Alt+h)
