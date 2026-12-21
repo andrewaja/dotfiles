@@ -2,29 +2,19 @@
 # Shared by bash and zsh. Stowed everywhere but only sourced where
 # `script/bootstrap --nga-dev` added it to the machine-local rc file.
 
-# ---- Vivado ----
-# Installed once on the /shared NFS mount, not per VM. This mirrors
-# what Vivado's settings64.sh sets, written out statically instead of
-# sourcing it: /shared is a hard NFS mount, so touching it at shell
-# startup (or putting it first in PATH, where every command lookup
-# stats it) would hang new shells whenever the storage node is down.
-# Appended to PATH so only commands found nowhere else reach /shared.
-# Bump the version here after installing a new release.
-XILINX_ROOT=/shared/tools/Xilinx/2026.1
-export XILINX_VIVADO="$XILINX_ROOT/Vivado"
-export XILINX_VITIS="$XILINX_ROOT/Vitis"
-export XILINX_HLS="$XILINX_ROOT/Vitis"
-export PATH="$PATH:$XILINX_VIVADO/bin:$XILINX_VITIS/bin"
-unset XILINX_ROOT
-
-# ---- Other Vivado versions: vivado-shell ----
-# `vivado-shell 2022.1` opens a bash subshell holding exactly one Vivado,
-# the version asked for. It loads the normal bashrc (prompt, aliases,
+# ---- Vivado: vivado-shell ----
+# Vivado is installed once on the /shared NFS mount, not per VM, in
+# several versions (2026.1 for the V80, 2022.1 for OpenNIC on the U250).
+# No version is on PATH by default, so which one a shell runs is never
+# ambiguous: `vivado-shell <version>` opens a bash subshell holding
+# exactly that one. It loads the normal bashrc (prompt, aliases,
 # bashrc.local), then drops every XILINX_* variable and every
-# /shared/tools/Xilinx entry in PATH and LD_LIBRARY_PATH (the defaults
-# above, or a parent vivado-shell's), then sources that version's
-# settings64.sh. The prompt starts with [vivado <version>]; `exit` goes
-# back. Touches /shared only when run, never at shell startup.
+# /shared/tools/Xilinx entry in PATH and LD_LIBRARY_PATH (a parent
+# vivado-shell's), then sources that version's settings64.sh. The prompt
+# starts with [vivado <version>]; `exit` goes back. It touches /shared
+# only when run, never at shell startup: /shared is a hard NFS mount, so
+# reading it there would hang new shells whenever the storage node is
+# down.
 vivado-shell() {
     local v="$1" s="" c
     if [ -z "$v" ]; then
