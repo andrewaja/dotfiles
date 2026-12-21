@@ -89,3 +89,58 @@ agent-run() {
     [ -n "$TMUX" ] && tmux wait-for -S "$tag"
     return "$rc"
 }
+
+# ---- tmux layout for FPGA projects ----
+# `fpga-session <project> [dir]` builds a detached tmux session named
+# <project>, every pane at a prompt in [dir] (default
+# ~/research/projects/<project>), running nothing:
+#   1 spatial-build, 2 sim-build, 3 bit-build   one pane each
+#   4 prgm      hw_server (top third) over program
+#   5 sw-test   xsim (left half) | recv over send (right half)
+#   6 hw-test   send | recv (top three quarters) over card (full width)
+# Pane names are the @name option (prefix P shows them on the borders).
+# It refuses if the session exists. From a terminal it then attaches (or
+# switches, inside tmux); otherwise it only prints the attach command.
+fpga-session() {
+    local s="$1" d="${2:-$HOME/research/projects/$1}" p
+    if [ -z "$s" ]; then
+        echo "usage: fpga-session <project> [dir]" >&2
+        return 2
+    fi
+    if [ ! -d "$d" ]; then
+        echo "fpga-session: no directory $d" >&2
+        return 1
+    fi
+    if tmux has-session -t "=$s" 2>/dev/null; then
+        echo "fpga-session: session $s already exists; left as is" >&2
+        return 1
+    fi
+    tmux new-session -d -s "$s" -n spatial-build -c "$d" || return 1
+    tmux new-window -d -t "${s}:" -n sim-build -c "$d"
+    tmux new-window -d -t "${s}:" -n bit-build -c "$d"
+
+    p=$(tmux new-window -d -P -F '#{pane_id}' -t "${s}:" -n prgm -c "$d")
+    tmux set -p -t "$p" @name hw_server
+    p=$(tmux split-window -d -P -F '#{pane_id}' -v -l 67% -t "$p" -c "$d")
+    tmux set -p -t "$p" @name program
+
+    p=$(tmux new-window -d -P -F '#{pane_id}' -t "${s}:" -n sw-test -c "$d")
+    tmux set -p -t "$p" @name xsim
+    p=$(tmux split-window -d -P -F '#{pane_id}' -h -l 50% -t "$p" -c "$d")
+    tmux set -p -t "$p" @name recv
+    p=$(tmux split-window -d -P -F '#{pane_id}' -v -l 50% -t "$p" -c "$d")
+    tmux set -p -t "$p" @name send
+
+    p=$(tmux new-window -d -P -F '#{pane_id}' -t "${s}:" -n hw-test -c "$d")
+    tmux set -p -t "$p" @name send
+    tmux set -p -t "$(tmux split-window -d -P -F '#{pane_id}' -v -l 25% -t "$p" -c "$d")" @name card
+    p=$(tmux split-window -d -P -F '#{pane_id}' -h -l 50% -t "$p" -c "$d")
+    tmux set -p -t "$p" @name recv
+
+    tmux select-window -t "${s}:spatial-build"
+    if [ -t 0 ] && [ -t 1 ]; then
+        if [ -n "$TMUX" ]; then tmux switch-client -t "=$s"; else tmux attach -t "=$s"; fi
+    else
+        echo "fpga-session: built $s; attach with: tmux attach -t $s"
+    fi
+}
